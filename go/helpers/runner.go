@@ -48,12 +48,12 @@ func RunDay[Answer1 any, Answer2 any](
 		fmt.Printf(
 			"Part One Answer: %v - [%v seconds]\n",
 			p1,
-			formatToSignificantFigures(p1Time.Seconds(), 3),
+			FormatToSignificantFigures(p1Time.Seconds(), 3),
 		)
 		fmt.Printf(
 			"Part Two Answer: %v - [%v seconds]%s\n",
 			p2,
-			formatToSignificantFigures(p2Time.Seconds(), 3),
+			FormatToSignificantFigures(p2Time.Seconds(), 3),
 			sectionSeparator,
 		)
 	}

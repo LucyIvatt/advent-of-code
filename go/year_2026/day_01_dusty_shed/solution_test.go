@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/LucyIvatt/advent-of-code/go/helpers"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestDay01Solutions(t *testing.T) {
@@ -17,25 +18,25 @@ func TestDay01Solutions(t *testing.T) {
 			part:  helpers.P1,
 			file:  helpers.Example,
 			solve: partOne,
-			want:  186276,
+			want:  186_276,
 		},
 		{
 			part:  helpers.P1,
 			file:  helpers.Input,
 			solve: partOne,
-			want:  51261734,
+			want:  51_261_734,
 		},
 		{
 			part:  helpers.P2,
 			file:  helpers.Example,
 			solve: partTwo,
-			want:  193050,
+			want:  193_050,
 		},
 		{
 			part:  helpers.P2,
 			file:  helpers.Input,
 			solve: partTwo,
-			want:  317759715,
+			want:  317_759_715,
 		},
 	}
 
@@ -43,14 +44,9 @@ func TestDay01Solutions(t *testing.T) {
 		testName := string(tt.part) + "_" + string(tt.file)
 
 		t.Run(testName, func(t *testing.T) {
-			if got := tt.solve(tt.file); got != tt.want {
-				t.Errorf("%s(%s) = %d; want %d",
-					tt.part,
-					tt.file,
-					got,
-					tt.want,
-				)
-			}
+			got := tt.solve(tt.file)
+
+			assert.Equal(t, got, tt.want)
 		})
 	}
 }

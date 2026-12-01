@@ -3,9 +3,10 @@ package helpers
 import (
 	"fmt"
 	"math"
+	"strconv"
 )
 
-func formatToSignificantFigures(value float64, figures int) string {
+func FormatToSignificantFigures(value float64, figures int) string {
 	if value == 0 {
 		return "0"
 	}
@@ -21,4 +22,27 @@ func formatToSignificantFigures(value float64, figures int) string {
 	}
 
 	return fmt.Sprintf("%.*f", decimalPlaces, rounded)
+}
+
+func ParseInt(value string) int {
+	result, err := strconv.Atoi(value)
+	if err != nil {
+		panic(err)
+	}
+
+	return result
+}
+
+func ProductOfFirstN[T any](values []T, toInt func(T) int, n int) int {
+	if len(values[:n]) == 0 {
+		return 0
+	}
+
+	product := 1
+
+	for _, value := range values[:n] {
+		product *= toInt(value)
+	}
+
+	return product
 }

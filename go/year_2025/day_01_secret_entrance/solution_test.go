@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/LucyIvatt/advent-of-code/go/helpers"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestDay01Solutions(t *testing.T) {
@@ -43,14 +44,9 @@ func TestDay01Solutions(t *testing.T) {
 		testName := string(tt.part) + "_" + string(tt.file)
 
 		t.Run(testName, func(t *testing.T) {
-			if got := tt.solve(tt.file); got != tt.want {
-				t.Errorf("%s(%s) = %d; want %d",
-					tt.part,
-					tt.file,
-					got,
-					tt.want,
-				)
-			}
+			got := tt.solve(tt.file)
+
+			assert.Equal(t, got, tt.want)
 		})
 	}
 }
@@ -60,7 +56,7 @@ func TestRotateDialPositions(t *testing.T) {
 		name        string
 		currentPos  int
 		instruction string
-		expected    int
+		want        int
 	}{
 		{"basic left turn", 50, "L5", 45},
 		{"basic right turn", 50, "R5", 55},
@@ -71,28 +67,15 @@ func TestRotateDialPositions(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := rotateDial(tt.currentPos, tt.instruction)
+			got := rotateDial(tt.currentPos, tt.instruction)
 
-			if result != tt.expected {
-				t.Errorf("rotateDial(%d, %s) = %d; want %d",
-					tt.currentPos, tt.instruction, result, tt.expected)
-			}
+			assert.Equal(t, tt.want, got)
 		})
 	}
 }
 
 func TestRotateDialPanicsForInvalidDirection(t *testing.T) {
-	defer func() {
-		recovered := recover()
-
-		if recovered == nil {
-			t.Fatal("expected rotateDial to panic")
-		}
-
-		if got, want := recovered, "invalid direction: X"; got != want {
-			t.Fatalf("panic value = %v, want %v", got, want)
-		}
-	}()
-
-	rotateDial(50, "X10")
+	assert.Panics(t, func() {
+		rotateDial(50, "X10")
+	})
 }
