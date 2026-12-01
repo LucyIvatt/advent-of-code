@@ -1,7 +1,17 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# Require env var
-if [ -z "$AOC_SOLUTION_REPO" ]; then
+set -euo pipefail
+
+# ** LANGUAGE CONFIGURATION **
+# Add a language here when a new implementation is added.
+# The value is the language folder followed by an optional year-level setup file (to support python).
+declare -A LANGUAGE_CONFIG=(
+    [py]="python|__init__.py"
+    [ts]="typescript|"
+    [go]="go|"
+)
+
+if [ -z "${AOC_SOLUTION_REPO:-}" ]; then
     echo "ERROR: AOC_SOLUTION_REPO must be set in the environment."
     exit 1
 fi
@@ -11,10 +21,22 @@ Help() {
     echo "  day_num     Day number (01–25)"
     echo "  task_name   Task name (cube_conundrum, camp_cleanup…)"
     echo "  year        Year (e.g., 2025)"
-    echo "  language    py or ts"
+    echo "  language    a language key (${!LANGUAGE_CONFIG[*]})"
 }
 
-# Check args
+render_template() {
+    local template_file="$1"
+    local output_file="$2"
+    local day_num="$3"
+    local task_name="$4"
+    local year="$5"
+
+    jinja2 "$template_file" -o "$output_file" \
+        -D day_num="$day_num" \
+        -D task_name="$task_name" \
+        -D year="$year"
+}
+
 if [ "$#" -ne 4 ]; then
     Help
     exit 1
@@ -25,54 +47,47 @@ task_name="$2"
 year="$3"
 language="$4"
 
-# Build base paths inside the solution repo
-if [ "$language" = "py" ]; then
-    year_folder="$AOC_SOLUTION_REPO/python/year_$year"
-    template_folder="$AOC_SOLUTION_REPO/python/template"
-elif [ "$language" = "ts" ]; then
-    year_folder="$AOC_SOLUTION_REPO/typescript/year_$year"
-    template_folder="$AOC_SOLUTION_REPO/typescript/template"
-else
+if [[ -z "${LANGUAGE_CONFIG[$language]+x}" ]]; then
     echo "ERROR: Unsupported language: $language"
     exit 1
 fi
 
+# Builds all the paths needed for the new day using the language configuration.
+IFS='|' read -r lang_folder year_init_file <<< "${LANGUAGE_CONFIG[$language]}"
+year_folder="$AOC_SOLUTION_REPO/$lang_folder/year_$year"
+template_folder="$AOC_SOLUTION_REPO/$lang_folder/template"
 day_folder="$year_folder/day_${day_num}_${task_name}"
 
-# Create year folder — and __init__.py if it didn't exist before
-if [ ! -d "$year_folder" ]; then
-    mkdir -p "$year_folder"
-    if [ "$language" = "py" ]; then
-        touch "$year_folder/__init__.py"
-        echo "Created $year_folder/__init__.py"
-    fi
+
+shopt -s nullglob
+templates=("$template_folder"/*.j2)
+if [ "${#templates[@]}" -eq 0 ]; then
+    echo "ERROR: No Jinja templates found in $template_folder"
+    exit 1
 fi
 
-# Create day directory
+
+if [ ! -d "$year_folder" ]; then
+    mkdir -p "$year_folder"
+fi
+
+if [ -n "$year_init_file" ] && [ ! -e "$year_folder/$year_init_file" ]; then
+    touch "$year_folder/$year_init_file"
+    echo "Created $year_folder/$year_init_file"
+fi
+
 mkdir -p "$day_folder"
 
-# Copy templates into place
-cp -rv "$template_folder/"* "$day_folder"
+# Render every template in the language's template directory.
+for template in "${templates[@]}"; do
+    template_name="${template##*/}"
+    output_name="${template_name%.j2}"
 
-# Create empty input files
+    render_template "$template" "$day_folder/$output_name" \
+        "$day_num" "$task_name" "$year"
+done
+
 touch "$day_folder/example.txt"
 touch "$day_folder/input.txt"
 
-# Render templates
-if [ "$language" = "py" ]; then
-    jinja2 "$day_folder/solution.py.j2" -o "$day_folder/solution.py" \
-        -D day_num="$day_num" -D task_name="$task_name" -D year="$year"
-
-    jinja2 "$day_folder/test.py.j2" -o "$day_folder/test.py" \
-        -D day_num="$day_num" -D task_name="$task_name" -D year="$year"
-
-    rm -v "$day_folder/solution.py.j2" "$day_folder/test.py.j2"
-else
-    jinja2 "$day_folder/solution.ts.j2" -o "$day_folder/solution.ts" \
-        -D day_num="$day_num" -D task_name="$task_name" -D year="$year"
-
-    jinja2 "$day_folder/solution.spec.ts.j2" -o "$day_folder/solution.spec.ts" \
-        -D day_num="$day_num" -D task_name="$task_name" -D year="$year"
-
-    rm -v "$day_folder/solution.ts.j2" "$day_folder/solution.spec.ts.j2"
-fi
+echo "Created $day_folder"
