@@ -15,29 +15,55 @@ func partOne(file helpers.InputFile) int {
 	totalDistance := 0
 
 	for _, step := range strings.Split(program, "") {
-		fmt.Println("step", step)
-
 		pos := strings.Index(Cycle, currentWaypoint)
-		fmt.Println("pos in cycle", pos)
 
 		substring := Cycle[pos+1:]
-		fmt.Println("substring of cycle", substring)
 
 		totalDistance += strings.Index(substring, step) + 1
-		fmt.Println("added distance", strings.Index(step, substring)+1)
 
 		currentWaypoint = step
-
-		fmt.Println("totalDistance", totalDistance)
 	}
 
 	return totalDistance
 }
 
 func partTwo(file helpers.InputFile) int {
-	//	input := helpers.InputLines(file.Filename())
+	program := helpers.InputLines(file.Filename())[0]
+	currentWaypoint := "r"
+	totalDistance := 0
 
-	return 0
+	counter, _ := helpers.CountItems(strings.Split(helpers.InputLines(file.Filename())[0], ""))
+
+	// keep a counter of all instructions
+	// for length of program, find best instruction, if any left use it
+
+	for i, _ := range strings.Split(program, "") {
+		fmt.Println("i", i)
+		fmt.Println("counter", counter)
+		validMoveFound := false
+		idealMoveDist := 6
+		for !validMoveFound {
+			pos := strings.Index(Cycle, currentWaypoint)
+			idealStep := string(Cycle[pos+idealMoveDist])
+
+			if counter[idealStep] > 0 {
+				fmt.Println("STEP FOUND", idealStep, " ADDED ", idealMoveDist)
+
+				validMoveFound = true
+				counter[idealStep] -= 1
+				totalDistance += idealMoveDist
+				currentWaypoint = idealStep
+
+			} else {
+
+				idealMoveDist -= 1
+			}
+
+		}
+
+	}
+
+	return totalDistance
 }
 
 func main() {
