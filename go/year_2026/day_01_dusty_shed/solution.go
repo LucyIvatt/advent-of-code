@@ -5,7 +5,7 @@ import (
 )
 
 func solve(file helpers.InputFile, descending bool) int {
-	input := helpers.InputLines(file.Filename())
+	input := helpers.SplitInputByNewline(file.Filename())
 
 	counter := helpers.CountItems(input)
 	keys := helpers.GetKeysOfMap(counter)

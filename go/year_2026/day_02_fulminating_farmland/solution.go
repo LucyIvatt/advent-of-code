@@ -37,7 +37,7 @@ func getWaypointAtDistance(s string, dist int) string {
 }
 
 func partOne(file helpers.InputFile) int {
-	program := helpers.InputLines(file.Filename())[0]
+	program := helpers.SplitInputByNewline(file.Filename())[0]
 	pos := "r"
 
 	totalDistance := 0
@@ -51,7 +51,7 @@ func partOne(file helpers.InputFile) int {
 }
 
 func partTwo(file helpers.InputFile) int {
-	program := helpers.InputLines(file.Filename())[0]
+	program := helpers.SplitInputByNewline(file.Filename())[0]
 	pos := "r"
 
 	counter := helpers.CountItems(strings.Split(program, ""))

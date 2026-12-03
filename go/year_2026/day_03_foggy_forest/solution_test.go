@@ -18,7 +18,7 @@ func TestDay03Solutions(t *testing.T) {
 			part:  helpers.P1,
 			file:  helpers.Example,
 			solve: partOne,
-			want:  5,
+			want:  1,
 		},
 		{
 			part:  helpers.P1,
@@ -30,13 +30,13 @@ func TestDay03Solutions(t *testing.T) {
 			part:  helpers.P2,
 			file:  helpers.Example,
 			solve: partTwo,
-			want:  0,
+			want:  5,
 		},
 		{
 			part:  helpers.P2,
 			file:  helpers.Input,
 			solve: partTwo,
-			want:  0,
+			want:  1620,
 		},
 	}
 
