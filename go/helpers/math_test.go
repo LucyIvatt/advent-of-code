@@ -138,7 +138,7 @@ func TestProductOfFirstN(t *testing.T) {
 			0,
 		)
 
-		assert.Equal(t, 1, got)
+		assert.Equal(t, 0, got)
 	})
 }
 

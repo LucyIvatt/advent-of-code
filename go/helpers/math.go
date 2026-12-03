@@ -46,3 +46,10 @@ func ProductOfFirstN[T any](values []T, toInt func(T) int, n int) int {
 
 	return product
 }
+
+func Abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}

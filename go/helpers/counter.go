@@ -5,20 +5,13 @@ import (
 	"sort"
 )
 
-func CountItems[T comparable](input []T) (map[T]int, []T) {
+func CountItems[T comparable](input []T) map[T]int {
 	counter := make(map[T]int, len(input))
-
 	for _, item := range input {
 		counter[item]++
 	}
 
-	keys := make([]T, 0, len(counter))
-
-	for key := range counter {
-		keys = append(keys, key)
-	}
-
-	return counter, keys
+	return counter
 }
 
 func SortKeysByFrequency[T cmp.Ordered](keys []T, frequencyMap map[T]int, descending bool) {

@@ -9,31 +9,27 @@ import (
 
 func TestCountItems(t *testing.T) {
 	tests := []struct {
-		name        string
-		input       []string
-		wantCounter map[string]int
-		wantKeys    []string
+		name  string
+		input []string
+		want  map[string]int
 	}{
 		{
-			name:        "counts item instances",
-			input:       []string{"dog", "cat", "fish", "cat", "dog", "cat"},
-			wantCounter: map[string]int{"dog": 2, "cat": 3, "fish": 1},
-			wantKeys:    []string{"dog", "cat", "fish"},
+			name:  "counts item instances",
+			input: []string{"dog", "cat", "fish", "cat", "dog", "cat"},
+			want:  map[string]int{"dog": 2, "cat": 3, "fish": 1},
 		},
 		{
-			name:        "returns an empty map and keys when array is empty",
-			input:       []string{},
-			wantCounter: map[string]int{},
-			wantKeys:    []string{},
+			name:  "returns an empty map and keys when array is empty",
+			input: []string{},
+			want:  map[string]int{},
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			gotCounter, gotKeys := CountItems(tt.input)
+			got := CountItems(tt.input)
 
-			assert.Equal(t, tt.wantCounter, gotCounter)
-			assert.ElementsMatch(t, tt.wantKeys, gotKeys)
+			assert.Equal(t, tt.want, got)
 		})
 	}
 }

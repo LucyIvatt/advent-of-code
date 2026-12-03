@@ -6,7 +6,9 @@ import (
 
 func solve(file helpers.InputFile, descending bool) int {
 	input := helpers.InputLines(file.Filename())
-	counter, keys := helpers.CountItems(input)
+
+	counter := helpers.CountItems(input)
+	keys := helpers.GetKeysOfMap(counter)
 
 	helpers.SortKeysByFrequency(keys, counter, descending)
 

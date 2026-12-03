@@ -1,27 +1,50 @@
 package main
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/LucyIvatt/advent-of-code/go/helpers"
 )
 
-const Cycle = "roygbvroygbv"
+var waypoints = []string{"r", "o", "y", "g", "b", "v"}
+
+var waypointPositions = map[string]int{
+	"r": 0,
+	"o": 1,
+	"y": 2,
+	"g": 3,
+	"b": 4,
+	"v": 5,
+}
+
+func getDistanceBetweenWaypoints(s, e string) int {
+	start := waypointPositions[s]
+	end := waypointPositions[e]
+	n := len(waypoints)
+
+	if start == end {
+		return n
+	}
+
+	return (end - start + n) % n
+}
+
+func getWaypointAtDistance(s string, dist int) string {
+	start := waypointPositions[s]
+	n := len(waypoints)
+
+	return waypoints[(start+dist)%n]
+}
 
 func partOne(file helpers.InputFile) int {
 	program := helpers.InputLines(file.Filename())[0]
-	currentWaypoint := "r"
+	pos := "r"
+
 	totalDistance := 0
-
-	for _, step := range strings.Split(program, "") {
-		pos := strings.Index(Cycle, currentWaypoint)
-
-		substring := Cycle[pos+1:]
-
-		totalDistance += strings.Index(substring, step) + 1
-
-		currentWaypoint = step
+	for _, step := range program {
+		next := string(step)
+		totalDistance += getDistanceBetweenWaypoints(pos, next)
+		pos = next
 	}
 
 	return totalDistance
@@ -29,38 +52,26 @@ func partOne(file helpers.InputFile) int {
 
 func partTwo(file helpers.InputFile) int {
 	program := helpers.InputLines(file.Filename())[0]
-	currentWaypoint := "r"
+	pos := "r"
+
+	counter := helpers.CountItems(strings.Split(program, ""))
+
 	totalDistance := 0
-
-	counter, _ := helpers.CountItems(strings.Split(helpers.InputLines(file.Filename())[0], ""))
-
-	// keep a counter of all instructions
-	// for length of program, find best instruction, if any left use it
-
-	for i, _ := range strings.Split(program, "") {
-		fmt.Println("i", i)
-		fmt.Println("counter", counter)
-		validMoveFound := false
+	for range len(program) {
 		idealMoveDist := 6
-		for !validMoveFound {
-			pos := strings.Index(Cycle, currentWaypoint)
-			idealStep := string(Cycle[pos+idealMoveDist])
+
+		for {
+			idealStep := getWaypointAtDistance(pos, idealMoveDist)
 
 			if counter[idealStep] > 0 {
-				fmt.Println("STEP FOUND", idealStep, " ADDED ", idealMoveDist)
-
-				validMoveFound = true
-				counter[idealStep] -= 1
+				counter[idealStep]--
+				pos = idealStep
 				totalDistance += idealMoveDist
-				currentWaypoint = idealStep
-
-			} else {
-
-				idealMoveDist -= 1
+				break
 			}
 
+			idealMoveDist--
 		}
-
 	}
 
 	return totalDistance
