@@ -1,15 +1,19 @@
 package main
 
 import (
-	"fmt"
+	"sort"
 
 	"github.com/LucyIvatt/advent-of-code/go/helpers"
 )
 
 type Position struct {
-	X int
-	Y int
+	I int
+	J int
 }
+
+type Square [4]Position
+
+type Edge [2]Position
 
 func buildMatrix(input []string) [][]string {
 	matrix := make([][]string, len(input))
@@ -24,15 +28,21 @@ func buildMatrix(input []string) [][]string {
 	return matrix
 }
 
+func normalise(positions []Position) {
+	sort.Slice(positions, func(i, j int) bool {
+		if positions[i].J == positions[j].J {
+			return positions[i].I < positions[j].I
+		}
+
+		return positions[i].J < positions[j].J
+	})
+}
+
 func partOne(file helpers.InputFile) int {
 	input := helpers.InputLines(file.Filename())
 
 	matrix := buildMatrix(input)
 	count := 0
-
-	for x, y := range matrix {
-		fmt.Println(x, y)
-	}
 
 	topLeftPossibilities := []Position{}
 
@@ -40,7 +50,7 @@ func partOne(file helpers.InputFile) int {
 	for i := 0; i < len(matrix)-1; i++ {
 		for j := 0; j < len(matrix[i])-1; j++ {
 			if matrix[i][j] == "#" {
-				topLeftPossibilities = append(topLeftPossibilities, Position{X: i, Y: j})
+				topLeftPossibilities = append(topLeftPossibilities, Position{I: i, J: j})
 			}
 		}
 	}
@@ -49,13 +59,13 @@ func partOne(file helpers.InputFile) int {
 
 	// find possible bottom right cells:
 	for _, position := range topLeftPossibilities {
-		for i, j := position.X+1, position.Y+1; i < len(matrix) && j < len(matrix[i]); i, j = i+1, j+1 {
+		for i, j := position.I+1, position.J+1; i < len(matrix) && j < len(matrix[i]); i, j = i+1, j+1 {
 			if matrix[i][j] == "#" {
 				squarePossibilities = append(
 					squarePossibilities,
 					[2]Position{
 						position,
-						{X: i, Y: j},
+						{I: i, J: j},
 					},
 				)
 			}
@@ -67,28 +77,111 @@ func partOne(file helpers.InputFile) int {
 		topLeft := coords[0]
 		bottomRight := coords[1]
 
-		topRight := Position{topLeft.X, bottomRight.Y}
-		bottomLeft := Position{bottomRight.X, topLeft.Y}
+		topRight := Position{topLeft.I, bottomRight.J}
+		bottomLeft := Position{bottomRight.I, topLeft.J}
 
-		if matrix[topRight.X][topRight.Y] == "#" && matrix[bottomLeft.X][bottomLeft.Y] == "#" {
+		if matrix[topRight.I][topRight.J] == "#" && matrix[bottomLeft.I][bottomLeft.J] == "#" {
 			count++
-			fmt.Println("found square at - ", topLeft, topRight, bottomLeft, bottomRight)
 		}
 	}
-
-	fmt.Println("squarePossibilities", squarePossibilities)
 
 	return count
 }
 
-// loop across top left cells (can ignore last column and last row) - get coords of all possible top left corners
-// loop across possible bottom right cells anything right & below of it
-// for all possible pairings, check the other corners, if populated increase count?
-
 func partTwo(file helpers.InputFile) int {
-	//	input := helpers.InputLines(file.Filename())
+	input := helpers.InputLines(file.Filename())
 
-	return 0
+	matrix := buildMatrix(input)
+	squares := make(map[Square]struct{})
+	seenEdges := make(map[Edge]struct{})
+
+	for i := 0; i < len(matrix); i++ {
+		for j := 0; j < len(matrix[i]); j++ {
+			if matrix[i][j] == "#" {
+				firstPos := Position{i, j}
+				for k := 0; k < len(matrix); k++ {
+					for l := 0; l < len(matrix[k]); l++ {
+						if matrix[k][l] == "#" && !(k == i && l == j) {
+							secondPos := Position{k, l}
+
+							edge := Edge{firstPos, secondPos}
+							normalise(edge[:])
+
+							if _, exists := seenEdges[edge]; exists {
+								continue
+							}
+
+							seenEdges[edge] = struct{}{}
+
+							di := i - k
+							dj := j - l
+
+							sq1c1 := Position{I: i - dj, J: j + di}
+							sq1c2 := Position{I: k - dj, J: l + di}
+
+							if sq1c1.I >= 0 &&
+								sq1c1.I < len(matrix) &&
+								sq1c1.J >= 0 &&
+								sq1c1.J < len(matrix[sq1c1.I]) &&
+								sq1c2.I >= 0 &&
+								sq1c2.I < len(matrix) &&
+								sq1c2.J >= 0 &&
+								sq1c2.J < len(matrix[sq1c2.I]) {
+								{
+									if matrix[sq1c1.I][sq1c1.J] == "#" && matrix[sq1c2.I][sq1c2.J] == "#" {
+										square := Square{
+											sq1c1,
+											sq1c2,
+											Position{i, j},
+											Position{k, l},
+										}
+										normalise(square[:])
+
+										if _, exists := squares[square]; !exists {
+											squares[square] = struct{}{}
+										}
+
+									}
+								}
+
+								sq2c1 := Position{I: i + dj, J: j - di}
+								sq2c2 := Position{I: k + dj, J: l - di}
+
+								if sq2c1.I >= 0 &&
+									sq2c1.I < len(matrix) &&
+									sq2c1.J >= 0 &&
+									sq2c1.J < len(matrix[sq2c1.I]) &&
+									sq2c2.I >= 0 &&
+									sq2c2.I < len(matrix) &&
+									sq2c2.J >= 0 &&
+									sq2c2.J < len(matrix[sq2c2.I]) {
+									{
+										if matrix[sq2c1.I][sq2c1.J] == "#" && matrix[sq2c2.I][sq2c2.J] == "#" {
+											square := Square{
+												sq2c1,
+												sq2c2,
+												Position{i, j},
+												Position{k, l},
+											}
+											normalise(square[:])
+
+											if _, exists := squares[square]; !exists {
+												squares[square] = struct{}{}
+											}
+
+										}
+									}
+
+								}
+
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return len(squares)
 }
 
 func main() {
