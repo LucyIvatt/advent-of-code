@@ -51,5 +51,6 @@ func main() {
 		"Day 01: secret_entrance",
 		partOne,
 		partTwo,
+		[]helpers.InputFile{helpers.Example, helpers.Input},
 	)
 }
