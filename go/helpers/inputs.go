@@ -13,12 +13,16 @@ func readFileAsString(path string) string {
 	return string(b)
 }
 
-func SplitInputByNewline(path string) []string {
+func SplitInputOnNewline(path string) []string {
 	return strings.Split(readFileAsString(path), "\n")
 }
 
+func JoinInputOnNewline(path string) string {
+	return strings.ReplaceAll(readFileAsString(path), "\n", "")
+}
+
 func BuildGridFromInput(path string) Grid {
-	input := SplitInputByNewline(path)
+	input := SplitInputOnNewline(path)
 
 	matrix := make([][]string, len(input))
 

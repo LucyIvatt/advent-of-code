@@ -28,7 +28,7 @@ func instructionMatches(instruction []rune, colours []rune) bool {
 }
 
 func partOne(file helpers.InputFile) int {
-	input := helpers.SplitInputByNewline(file.Filename())
+	input := helpers.SplitInputOnNewline(file.Filename())
 	totalInstructions := 0
 
 	for _, line := range input {
@@ -61,7 +61,6 @@ func partOne(file helpers.InputFile) int {
 			if allMatch {
 				foundMatch = true
 				totalInstructions += len(instruction)
-				fmt.Println("FINAL INSTRUCTION - ", string(instruction))
 			}
 
 			cursor++
@@ -73,9 +72,46 @@ func partOne(file helpers.InputFile) int {
 }
 
 func partTwo(file helpers.InputFile) int {
-	//	input := helpers.InputLines(file.Filename())
+	input := helpers.JoinInputOnNewline(file.Filename())
 
-	return 0
+	fmt.Println(input)
+	totalInstructions := 0
+
+	cursor := 0
+	foundMatch := false
+
+	for !foundMatch {
+		instruction := []rune(input[:cursor+1])
+		remainingColours := []rune(input[cursor+1:])
+		instructionLength := len(instruction)
+
+		var chunks [][]rune
+		for i := 0; i < len(remainingColours); i += instructionLength {
+			end := min(i+instructionLength, len(remainingColours))
+
+			chunks = append(chunks, remainingColours[i:end])
+		}
+
+		allMatch := true
+		for _, chunk := range chunks {
+			fmt.Println("chunk", string(chunk))
+			if !instructionMatches(instruction, chunk) {
+				allMatch = false
+				break
+			}
+
+		}
+
+		if allMatch {
+			foundMatch = true
+			totalInstructions += len(instruction)
+			fmt.Println("FINAL INSTRUCTION - ", string(instruction))
+		}
+
+		cursor++
+	}
+
+	return totalInstructions
 }
 
 func main() {
@@ -83,6 +119,6 @@ func main() {
 		"Day 04: perilous_pier",
 		partOne,
 		partTwo,
-		[]helpers.InputFile{helpers.Example, helpers.Input},
+		[]helpers.InputFile{helpers.Input},
 	)
 }

@@ -27,7 +27,7 @@ func rotateDial(currentPosition int, instruction string) int {
 }
 
 func partOne(file helpers.InputFile) int {
-	input := helpers.SplitInputByNewline(file.Filename())
+	input := helpers.SplitInputOnNewline(file.Filename())
 	currentPosition := 50
 	password := 0
 
