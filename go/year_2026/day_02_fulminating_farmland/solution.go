@@ -82,5 +82,6 @@ func main() {
 		"Day 02: fulminating_farmland",
 		partOne,
 		partTwo,
+		[]helpers.InputFile{helpers.Example, helpers.Input},
 	)
 }

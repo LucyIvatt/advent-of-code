@@ -97,5 +97,6 @@ func main() {
 		"Day 03: foggy_forest",
 		partOne,
 		partTwo,
+		[]helpers.InputFile{helpers.Example, helpers.Input},
 	)
 }

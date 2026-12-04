@@ -22,12 +22,11 @@ func RunDay[Answer1 any, Answer2 any](
 	title string,
 	partOne func(InputFile) Answer1,
 	partTwo func(InputFile) Answer2,
+	inputFiles []InputFile,
 ) {
 	fmt.Println(divider)
 	fmt.Println(title)
 	fmt.Println(divider)
-
-	inputFiles := []InputFile{Example, Input}
 
 	for i, inputFile := range inputFiles {
 		p1, p1Time := TimeFunction(func() Answer1 {

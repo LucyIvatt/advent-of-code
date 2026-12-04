@@ -28,5 +28,6 @@ func main() {
 		"Day 01: dusty_shed",
 		partOne,
 		partTwo,
+		[]helpers.InputFile{helpers.Example, helpers.Input},
 	)
 }
