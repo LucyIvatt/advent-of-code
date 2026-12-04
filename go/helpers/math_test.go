@@ -99,47 +99,59 @@ func TestParseInt(t *testing.T) {
 }
 
 func TestParseIntPanicsForInvalidInput(t *testing.T) {
-	assert.Panics(t, func() {
-		ParseInt("not an integer")
-	})
+	assert.Panics(t, func() { ParseInt("not an integer") })
 }
 
 func TestProductOfFirstN(t *testing.T) {
-	t.Run("converts and multiplies strings", func(t *testing.T) {
-		values := []string{"2", "3", "4", "100"}
+	tests := []struct {
+		name   string
+		values []int
+		n      int
+		want   int
+	}{
+		{
+			name:   "multiplies first three items",
+			values: []int{2, 3, 4, 100},
+			n:      3,
+			want:   24,
+		},
+		{
+			name:   "multiplies all items",
+			values: []int{2, 3, 4},
+			n:      3,
+			want:   24,
+		},
+		{
+			name:   "multiplies a single item",
+			values: []int{5, 10},
+			n:      1,
+			want:   5,
+		},
+		{
+			name:   "returns zero when multiplying zero items",
+			values: []int{2, 3, 4},
+			n:      0,
+			want:   0,
+		},
+		{
+			name:   "handles empty input",
+			values: []int{},
+			n:      0,
+			want:   0,
+		},
+	}
 
-		got := ProductOfFirstN(values, ParseInt, 3)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := ProductOfFirstN(
+				tt.values,
+				func(value int) int { return value },
+				tt.n,
+			)
 
-		assert.Equal(t, 24, got)
-	})
-
-	t.Run("multiplies integers", func(t *testing.T) {
-		values := []int{2, 3, 4, 100}
-
-		got := ProductOfFirstN(
-			values,
-			func(value int) int {
-				return value
-			},
-			3,
-		)
-
-		assert.Equal(t, 24, got)
-	})
-
-	t.Run("returns 0 when multiplying zero items", func(t *testing.T) {
-		values := []int{2, 3, 4}
-
-		got := ProductOfFirstN(
-			values,
-			func(value int) int {
-				return value
-			},
-			0,
-		)
-
-		assert.Equal(t, 0, got)
-	})
+			assert.Equal(t, tt.want, got)
+		})
+	}
 }
 
 func TestProductOfFirstNPanicsWhenNIsTooLarge(t *testing.T) {
