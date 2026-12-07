@@ -63,7 +63,6 @@ func partOne(file helpers.InputFile) int {
 	validNums := make(map[int]int)
 
 	for _, perm := range perms {
-		fmt.Println(perm)
 		number := "0"
 		for _, button := range perm {
 			number = pressButton(number, button)
@@ -77,9 +76,49 @@ func partOne(file helpers.InputFile) int {
 }
 
 func partTwo(file helpers.InputFile) int {
-	//	input := helpers.SplitInputByNewline(file.Filename())
+	input := helpers.ReadFileAsString(file.Filename())
 
-	return 0
+	re := regexp.MustCompile(`\[([^\]]*)\]`)
+	matches := re.FindAllStringSubmatch(input, -1)
+
+	var s []string
+	for _, m := range matches {
+		s = append(s, m[1])
+	}
+
+	displayValues := []string{"0"}
+	validNums := make(map[int]int)
+	cache := make(map[string]string)
+	// cache displayvalue-button = new value
+
+	for len(displayValues) > 0 {
+		fmt.Println("displayValues", displayValues)
+		newDisplayValues := []string{}
+		for _, value := range displayValues {
+			for _, button := range s {
+				_, exists := cache[value+"-"+button]
+
+				if exists {
+					continue
+				} else {
+					newValue := pressButton(value, button)
+					if !(len(newValue) > 4) {
+						numInt := helpers.ParseInt(newValue)
+						validNums[numInt] = numInt
+						newDisplayValues = append(newDisplayValues, newValue)
+						cache[value+"-"+button] = newValue
+					}
+
+				}
+			}
+
+		}
+
+		displayValues = newDisplayValues
+	}
+	return helpers.Reduce(helpers.GetKeysOfMap(validNums), 0, func(acc int, val int) int {
+		return acc + val
+	})
 }
 
 func main() {
