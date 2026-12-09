@@ -2,8 +2,6 @@ package helpers
 
 import "sort"
 
-// Position / Coordinate helpers
-
 type Position struct {
 	X int // columns
 	Y int // rows
@@ -25,8 +23,6 @@ func SortPositionArray(positions []Position) {
 		return positions[i].X < positions[j].X
 	})
 }
-
-// 2D Grid Helpers
 
 type Grid [][]string
 

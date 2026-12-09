@@ -1,117 +1,54 @@
 package main
 
 import (
-	"fmt"
+	"slices"
 
 	"github.com/LucyIvatt/advent-of-code/go/helpers"
 )
 
-// take the first character, split the rest of the string into sub chars of the same length (allowing last to be less)
-// check all substrings are equal (allowing for wild cards and diff lengths)
-// if not, add next char to substring to be checked & iterate
+const wildcard = '?'
 
-// match = colour is a rune, or colour matches instruyction
-
-func instructionMatches(instruction []rune, colours []rune) bool {
+func instructionMatches(instruction, colours []byte) bool {
 	for i, colour := range colours {
-		if instruction[i] == rune('?') && colour != rune('?') {
+		if instruction[i] == wildcard {
 			instruction[i] = colour
-			continue
-		}
-		if colour == rune('?') || instruction[i] == colour {
-			continue
-		} else {
+		} else if colour != wildcard && colour != instruction[i] {
 			return false
 		}
 	}
 	return true
 }
 
-func partOne(file helpers.InputFile) int {
-	input := helpers.SplitInputOnNewline(file.Filename())
-	totalInstructions := 0
+func getInstructionCountForBarcode(barcode string) int {
+	colours := []byte(barcode)
 
-	for _, line := range input {
-		cursor := 0
-		foundMatch := false
+	for length := 1; length <= len(colours); length++ {
+		instruction := slices.Clone(colours[:length])
+		matches := true
+		for start := length; start < len(colours); start += length {
+			end := min(start+length, len(colours))
 
-		for !foundMatch {
-			instruction := []rune(line[:cursor+1])
-			remainingColours := []rune(line[cursor+1:])
-			instructionLength := len(instruction)
-
-			var chunks [][]rune
-			for i := 0; i < len(remainingColours); i += instructionLength {
-				end := min(i+instructionLength, len(remainingColours))
-
-				chunks = append(chunks, remainingColours[i:end])
-			}
-
-			allMatch := true
-			for _, chunk := range chunks {
-				fmt.Println("chunk", string(chunk))
-				if !instructionMatches(instruction, chunk) {
-					// fmt.Println("false - no match")
-					allMatch = false
-					break
-				}
-
-			}
-
-			if allMatch {
-				foundMatch = true
-				totalInstructions += len(instruction)
-			}
-
-			cursor++
-		}
-
-	}
-
-	return totalInstructions
-}
-
-func partTwo(file helpers.InputFile) int {
-	input := helpers.JoinInputOnNewline(file.Filename())
-
-	fmt.Println(input)
-	totalInstructions := 0
-
-	cursor := 0
-	foundMatch := false
-
-	for !foundMatch {
-		instruction := []rune(input[:cursor+1])
-		remainingColours := []rune(input[cursor+1:])
-		instructionLength := len(instruction)
-
-		var chunks [][]rune
-		for i := 0; i < len(remainingColours); i += instructionLength {
-			end := min(i+instructionLength, len(remainingColours))
-
-			chunks = append(chunks, remainingColours[i:end])
-		}
-
-		allMatch := true
-		for _, chunk := range chunks {
-			fmt.Println("chunk", string(chunk))
-			if !instructionMatches(instruction, chunk) {
-				allMatch = false
+			if !instructionMatches(instruction, colours[start:end]) {
+				matches = false
 				break
 			}
 
 		}
-
-		if allMatch {
-			foundMatch = true
-			totalInstructions += len(instruction)
-			fmt.Println("FINAL INSTRUCTION - ", string(instruction))
+		if matches {
+			return length
 		}
-
-		cursor++
 	}
+	panic("Unreachable - not a valid instruction")
+}
 
-	return totalInstructions
+func partOne(file helpers.InputFile) int {
+	return helpers.Reduce(helpers.SplitInputOnNewline(file.Filename()), 0, func(acc int, barcode string) int {
+		return acc + getInstructionCountForBarcode(barcode)
+	})
+}
+
+func partTwo(file helpers.InputFile) int {
+	return getInstructionCountForBarcode(helpers.JoinInputOnNewline(file.Filename()))
 }
 
 func main() {
@@ -119,6 +56,6 @@ func main() {
 		"Day 04: perilous_pier",
 		partOne,
 		partTwo,
-		[]helpers.InputFile{helpers.Input},
+		[]helpers.InputFile{helpers.Example, helpers.Input},
 	)
 }

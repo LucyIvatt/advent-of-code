@@ -23,6 +23,11 @@ func TestCountItems(t *testing.T) {
 			input: []string{},
 			want:  map[string]int{},
 		},
+		{
+			name:  "handles nil slice",
+			input: nil,
+			want:  map[string]int{},
+		},
 	}
 
 	for _, tt := range tests {

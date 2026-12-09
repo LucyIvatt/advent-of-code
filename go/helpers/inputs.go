@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-func readFileAsString(path string) string {
+func ReadFileAsString(path string) string {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		panic(err)
@@ -14,11 +14,11 @@ func readFileAsString(path string) string {
 }
 
 func SplitInputOnNewline(path string) []string {
-	return strings.Split(readFileAsString(path), "\n")
+	return strings.Split(ReadFileAsString(path), "\n")
 }
 
 func JoinInputOnNewline(path string) string {
-	return strings.ReplaceAll(readFileAsString(path), "\n", "")
+	return strings.ReplaceAll(ReadFileAsString(path), "\n", "")
 }
 
 func BuildGridFromInput(path string) Grid {

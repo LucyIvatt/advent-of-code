@@ -10,6 +10,6 @@ const (
 type Part string
 
 const (
-	P1 = "part one"
-	P2 = "part two"
+	P1 Part = "part one"
+	P2 Part = "part two"
 )
